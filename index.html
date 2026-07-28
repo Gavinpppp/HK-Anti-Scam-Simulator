@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>別急，先查證 | Anti-Scam Story Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 語言切換 -->
+    <div class="lang-switcher">
+      <button class="lang-btn active" data-lang="zh-TW">繁體</button>
+      <button class="lang-btn" data-lang="zh">简体</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+
+    <!-- 升級通知 -->
+    <div id="levelUpNotification" class="level-up-notification">
+      <div class="level-up-icon">🎉</div>
+      <div class="level-up-text">
+        <span data-lang="level_up">升級了！</span>
+        <span class="level-num">1</span>
+      </div>
+    </div>
+
+    <!-- 勳章解鎖通知 -->
+    <div id="medalNotification" class="medal-notification">
+      <div class="medal-notif-icon">🏅</div>
+      <div class="medal-notif-content">
+        <div class="medal-notif-label" data-lang="medal_unlocked">勳章解鎖！</div>
+        <div class="medal-icon">🔍</div>
+        <div class="medal-name">初次查證</div>
+        <div class="medal-desc">第一次成功識破騙局並選擇查證</div>
+      </div>
+    </div>
+
+    <!-- ===== 開始畫面 ===== -->
+    <section id="startScreen" class="screen start-screen">
+      <div class="start-content">
+        <div class="game-logo">🛡️</div>
+        <h1 class="game-title" data-lang="game_title">別急，先查證</h1>
+        <p class="game-subtitle" data-lang="game_subtitle">香港大學生反詐騙互動遊戲</p>
+        <p class="game-tagline" data-lang="game_tagline">5大關卡 · 真實情境 · 學會保護自己</p>
+        
+        <div class="start-desc">
+          <p data-lang="start_desc">在香港讀大學，你可能接到假冒入境處的電話、收到假銀行釣魚短訊、在網上碰到假租房。這不是測試你聰不聰明——而是測試你在壓力下，能不能記得「先查證」。</p>
+        </div>
+
+        <button id="startBtn" class="btn btn-primary btn-large" data-lang="start_btn">
+          開始遊戲
+        </button>
+
+        <div class="hk-resources">
+          <span>📞 防騙易熱線：<strong>18222</strong></span>
+          <span>🔍 防騙視伏器 Scameter</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 身份選擇畫面 ===== -->
+    <section id="identityScreen" class="screen identity-screen" style="display: none;">
+      <div class="identity-container">
+        <h2 class="section-title" data-lang="choose_identity">選擇你的身份</h2>
+        
+        <div class="identity-cards">
+          <div id="mainlandCard" class="identity-card mainland-card">
+            <div class="identity-icon">🎓</div>
+            <h3 class="identity-title" data-lang="identity_mainland">內地來港學生</h3>
+            <p class="identity-desc">剛來香港，對環境還在適應。語言壓力、身份焦慮讓你更容易成為假冒公檢法、假冒入境處的目標。</p>
+            <div class="identity-tags">
+              <span class="tag">高身份焦慮</span>
+              <span class="tag">語言壓力</span>
+              <span class="tag">公檢法詐騙</span>
+            </div>
+            <div class="identity-select-hint" data-lang="click_to_select">點擊選擇</div>
+          </div>
+
+          <div id="localCard" class="identity-card local-card">
+            <div class="identity-icon">🏙️</div>
+            <h3 class="identity-title" data-lang="identity_local">香港本地學生</h3>
+            <p class="identity-desc">土生土長，對銀行、轉數快、PayMe 都熟得不能再熟。但正因太熟悉，反而容易放鬆警惕。</p>
+            <div class="identity-tags">
+              <span class="tag">高熟悉度</span>
+              <span class="tag">低警覺性</span>
+              <span class="tag">釣魚/刷單</span>
+            </div>
+            <div class="identity-select-hint" data-lang="click_to_select">點擊選擇</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 遊戲主畫面 ===== -->
+    <section id="gameScreen" class="screen game-screen" style="display: none;">
+      <!-- 頂部狀態欄 -->
+      <header class="game-header">
+        <div class="header-left">
+          <div class="player-info">
+            <span class="player-level-label" data-lang="player_level">等級</span>
+            <span class="player-level" id="playerLevel">1</span>
+          </div>
+          <div class="xp-display">
+            <span class="xp-label" data-lang="stat_xp">經驗值</span>
+            <span class="xp-value" id="xpValue">0</span>
+          </div>
+        </div>
+
+        <div class="stage-progress" id="stageProgress">
+          <div class="stage-label" data-lang="stage_progress">關卡進度</div>
+          <div class="stage-dots" id="stageDots">
+            <!-- 由 JS 動態生成 -->
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="stat-mini stat-risk-mini">
+            <span class="stat-icon">⚠️</span>
+            <span class="stat-value" id="riskValue">0</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 主遊戲區域 -->
+      <main class="game-main">
+        <!-- 狀態面板 -->
+        <aside class="stats-panel">
+          <div class="stat-item">
+            <div class="stat-header">
+              <span class="stat-label" data-lang="stat_alertness">警覺性</span>
+              <span class="stat-value" id="alertnessValue">50</span>
+            </div>
+            <div class="stat-bar">
+              <div class="stat-fill stat-alertness" id="alertnessBar" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-header">
+              <span class="stat-label" data-lang="stat_information">資訊量</span>
+              <span class="stat-value" id="informationValue">50</span>
+            </div>
+            <div class="stat-bar">
+              <div class="stat-fill stat-information" id="informationBar" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-header">
+              <span class="stat-label" data-lang="stat_risk">風險值</span>
+              <span class="stat-value" id="riskValue">0</span>
+            </div>
+            <div class="stat-bar">
+              <div class="stat-fill stat-risk" id="riskBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-header">
+              <span class="stat-label" data-lang="stat_money">財產狀況</span>
+              <span class="stat-value" id="moneyValue">100</span>
+            </div>
+            <div class="stat-bar">
+              <div class="stat-fill stat-money" id="moneyBar" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="stat-item stat-score-item">
+            <div class="stat-header">
+              <span class="stat-label" data-lang="stat_score">反詐分數</span>
+              <span class="stat-value" id="scoreValue">100</span>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 場景卡片 -->
+        <div class="scene-area">
+          <div id="sceneCard" class="scene-card">
+            <div class="speaker-info">
+              <span id="speakerName" class="speaker-name speaker-system">系統</span>
+            </div>
+
+            <div id="sceneText" class="scene-text">
+              載入中…
+            </div>
+
+            <!-- 視覺內容容器（釣魚卡、語音來電、對話等） -->
+            <div id="visualContainer" class="visual-container" style="display: none;">
+            </div>
+
+            <!-- 回饋訊息 -->
+            <div id="feedbackBox" class="feedback-box" style="display: none;">
+            </div>
+
+            <!-- 選項按鈕 -->
+            <div id="choicesContainer" class="choices-container">
+            </div>
+
+            <!-- 文字輸入區域 -->
+            <div id="inputContainer" class="input-container" style="display: none;">
+              <input 
+                type="text" 
+                id="interactiveInput" 
+                class="interactive-input" 
+                placeholder="輸入你想說的話…"
+                maxlength="200"
+              >
+              <button id="submitInputBtn" class="btn btn-submit">發送</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ===== 關卡過渡遮罩 ===== -->
+    <div id="levelTransitionOverlay" class="level-transition-overlay">
+      <div class="transition-content">
+        <div class="transition-icon" id="transitionLevelIcon">🎯</div>
+        <h2 class="transition-title" id="transitionLevelTitle">關卡名稱</h2>
+        <p class="transition-desc" id="transitionLevelDesc">關卡描述</p>
+      </div>
+    </div>
+
+    <!-- ===== 結局結算面板 ===== -->
+    <section id="endingScreen" class="screen ending-screen" style="display: none;">
+      <div class="ending-container">
+
+        <!-- 結局標題 -->
+        <div class="ending-header">
+          <div class="ending-icon" id="endingIcon">🎭</div>
+          <h1 class="ending-title" id="endingTitle">結局標題</h1>
+          <p class="ending-description" id="endingDescription">結局描述</p>
+        </div>
+
+        <!-- 模塊1：反詐分數 -->
+        <div class="panel panel-score" id="panelScore">
+          <div class="panel-title">📊 反詐分數</div>
+          <div class="score-big" id="scoreBig">0</div>
+          <div class="score-label" id="scoreLabel">本局總得分</div>
+          <div class="level-stats" id="levelStats">
+            <!-- JS 動態填充每關對錯統計 -->
+          </div>
+        </div>
+
+        <!-- 模塊2：表現等級 -->
+        <div class="panel panel-tier" id="panelTier">
+          <div class="panel-title">🏅 表現等級</div>
+          <div class="tier-display" id="tierDisplay">
+            <div class="tier-icon" id="tierIcon">🌱</div>
+            <div class="tier-name" id="tierName">反詐萌新</div>
+            <div class="tier-eval" id="tierEval">評價內容</div>
+          </div>
+        </div>
+
+        <!-- 模塊3：榮譽 & 成就 -->
+        <div class="panel panel-medals" id="panelMedals">
+          <div class="panel-title">🎖️ 榮譽 & 成就</div>
+          <div class="medals-list" id="medalsList">
+            <!-- JS 動態填充已解鎖 + 灰化未解鎖 -->
+          </div>
+        </div>
+
+        <!-- 模塊4：分關卡反詐知識 -->
+        <div class="panel panel-knowledge" id="panelKnowledge">
+          <div class="panel-title">📚 分關卡反詐知識</div>
+          <div class="knowledge-list" id="knowledgeList">
+            <!-- JS 動態按關卡順序渲染 -->
+          </div>
+        </div>
+
+        <!-- 模塊5：關卡配套防範措施 -->
+        <div class="panel panel-defense" id="panelDefense">
+          <div class="panel-title">🛡️ 關卡配套防範措施</div>
+          <div class="defense-list" id="defenseList">
+            <!-- JS 動態按關卡順序渲染 -->
+          </div>
+        </div>
+
+        <!-- 模塊6：反詐小 Tips -->
+        <div class="panel panel-tips" id="panelTips">
+          <div class="panel-title">💡 反詐小 Tips</div>
+          <div class="tips-scroll" id="tipsScroll">
+            <!-- JS 動態填充通用提醒 -->
+          </div>
+        </div>
+
+        <!-- 底部按鈕 -->
+        <div class="ending-actions-row">
+          <button id="backToMenuBtn" class="btn btn-secondary">
+            🏠 返回主菜單
+          </button>
+          <button id="restartBtn" class="btn btn-primary">
+            🔄 重新挑戰
+          </button>
+        </div>
+
+        <!-- 求助資源 -->
+        <div class="ending-resources">
+          <p>📞 <strong>防騙易熱線 18222</strong>（24 小時）</p>
+          <p>🔍 <strong>防騙視伏器 Scameter</strong> — 查號碼、查連結</p>
+          <p>👮 <strong>香港警務處 ADCC</strong> 反詐騙協調中心</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 遊戲腳本（載入順序：data.js -> lang.js -> game.js） -->
+  <script src="data.js"></script>
+  <script src="lang.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
